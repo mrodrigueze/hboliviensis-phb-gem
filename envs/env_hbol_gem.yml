@@ -1,0 +1,10 @@
+name: env_hbol_gem
+channels:
+  - defaults
+dependencies:
+  - cobra
+  - matplotlib
+  - ipykernel
+  - python=3.11
+  - pandas
+prefix: C:\Users\Rodriguez\miniconda3\envs\env_hbol_gem

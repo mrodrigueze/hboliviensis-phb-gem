@@ -1,0 +1,16 @@
+# Python y Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Temporales y artefactos pesados de reconstruccion
+debug/
+*.zip
+!results/memote_reports.zip
+*.tsv
+data/raw/
+
+# Sistema operativo y editor
+.DS_Store
+Thumbs.db
+.vscode/

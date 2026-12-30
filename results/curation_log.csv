@@ -1,0 +1,7 @@
+Componente,Tipo,Acción,Detalle,Fundamento
+GCDH,Reacción,Eliminar,Duplicado sin aceptor FAD generador de EGC con GLUTCOADHc,Fritzemeier et al. (2017); EC 1.3.8.6 cubierta por GLUTCOADHc
+BTS2; BTS3r,Reacción,Eliminar,Formulaciones reversibles sin GPR y desbalanceadas en carga,EC 2.8.1.6 (biotina sintasa irreversible) cubierta por BTS4 (WP_007111617_1)
+3hbcoa__R_c,Metabolito,Actualizar carga,charge: 0 -> -4 (C25H38N7O18P3S),"BiGG Models (3hbcoa__R; King et al., 2016)"
+AACOAR_syn,Reacción,Actualizar GPR,"GPR: WP_007111780_1 (phbB, KUC_RS03820) or WP_007114078_1",NCBI RefSeq GCF_000236035.1 (PGAP)
+HBCE; HBCHLR,Reacción,Ajustar cotas,"HBCE (-1000, 0) y HBCHLR (0, 1000) en dirección catabólica","Síntesis canónica de PHB dependiente de NADPH en carbohidratos (Quillaguamán et al., 2010)"
+PHB_c; PHBS; DM_PHB_c,Ruta PHB,Agregar,"3hbcoa__R_c --> PHB_c + coa_c (WP_007113284_1, KUC_RS11050) + demanda irreversible",NCBI RefSeq GCF_000236035.1; IUBMB EC 2.3.1.304; COBRApy add_boundary

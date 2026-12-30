@@ -1,0 +1,22 @@
+Bloque,Reacción,pFBA Growth,pFBA PHB_max,FVA_min (PHB_max),FVA_max (PHB_max),Ecuación
+Entrada / Catabolismo,GLCpts,10.0,8.976,0.0,10.0,glc__D_e + pep_c --> g6p_c + pyr_c
+Entrada / Catabolismo,GLCabc,0.0,1.024,0.0,1.024,atp_c + glc__D_e + h2o_c --> adp_c + glc__D_c + h_c + pi_c
+Entrada / Catabolismo,HEX1,0.0,1.024,0.0,1.024,atp_c + glc__D_c --> adp_c + g6p_c + h_c
+Entrada / Catabolismo,PFK,7.695,0.0,0.0,0.0,atp_c + f6p_c --> adp_c + fdp_c + h_c
+Entrada / Catabolismo,FBA,7.695,0.0,0.0,0.0,fdp_c <=> dhap_c + g3p_c
+Entrada / Catabolismo,PYK,0.0,0.0,0.0,-0.0,adp_c + h_c + pep_c --> atp_c + pyr_c
+Entrada / Catabolismo,G6PDH2r,0.0,0.0,-10.102,0.0,g6p_c + nadp_c <=> 6pgl_c + h_c + nadph_c
+Entrada / Catabolismo,EDD,0.0,0.0,0.0,0.0,6pgc_c --> 2ddg6p_c + h2o_c
+Entrada / Catabolismo,EDA,0.0,0.0,0.0,0.0,2ddg6p_c --> g3p_c + pyr_c
+Central / Redox,PDH,9.159,9.488,0.0,9.488,coa_c + nad_c + pyr_c --> accoa_c + co2_c + nadh_c
+Central / Redox,PPC,2.977,1.024,1.024,1.024,co2_c + h2o_c + pep_c --> h_c + oaa_c + pi_c
+Central / Redox,CS,5.89,0.0,0.0,-0.0,accoa_c + h2o_c + oaa_c --> cit_c + coa_c + h_c
+Central / Redox,ICDHyr,5.89,29.803,-7.576,40.246,icit_c + nadp_c <=> akg_c + co2_c + nadph_c
+Central / Redox,THD2pp,0.0,0.0,0.0,0.0,2.0 h_p + nadh_c + nadp_c --> 2.0 h_c + nad_c + nadph_c
+Central / Redox,TRDR,0.328,15.0,0.0,15.0,h_c + nadph_c + trdox_c --> nadp_c + trdrd_c
+Salvamento nucleósidos,RNDR1,0.0,15.0,0.0,15.0,adp_c + trdrd_c --> dadp_c + h2o_c + trdox_c
+Salvamento nucleósidos,DRPA,0.0,15.0,15.0,15.0,2dr5p_c --> acald_c + g3p_c
+Ruta PHB,ACACT1r,0.0,12.756,12.756,27.908,2.0 accoa_c <=> aacoa_c + coa_c
+Ruta PHB,AACOAR_syn,0.0,12.756,5.18,22.858,aacoa_c + h_c + nadph_c <=> 3hbcoa__R_c + nadp_c
+Ruta PHB,PHBS,0.0,12.756,12.756,12.756,3hbcoa__R_c --> PHB_c + coa_c
+Ruta PHB,DM_PHB_c,0.0,12.756,12.756,12.756,PHB_c --> 

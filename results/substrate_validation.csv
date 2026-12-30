@@ -1,0 +1,8 @@
+Sustrato,Intercambio,Disponible,Uptake (mmol/gDW/h),mu_max (h^-1),PHB_max (mmol/gDW/h),Y_PHB/S (g/g),Uso AACOAR_syn (%)
+D-Glucosa,EX_glc__D_e,True,10.0,1.0061,12.7559,0.61,100.0
+Sacarosa,EX_sucr_e,True,5.0,1.0007,12.7477,0.641,100.0
+D-Xilosa,EX_xyl__D_e,True,12.0,0.9932,12.6486,0.604,100.0
+Maltosa,EX_malt_e,True,5.0,1.0007,12.7477,0.641,100.0
+Glicerol,EX_glyc_e,True,20.0,1.1416,13.8739,0.648,100.0
+Acetato,EX_ac_e,True,30.0,0.6466,11.6667,0.567,100.0
+Butirato,EX_but_e,True,15.0,0.8025,15.0,0.988,100.0
