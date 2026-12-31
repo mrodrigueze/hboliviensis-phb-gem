@@ -1,155 +1,148 @@
-# iHbolLC1_PHB
+<p align="right"><strong>English</strong> | <a href="README.es.md">Español</a></p>
 
-Modelo metabólico a escala genómica de *Halomonas boliviensis* LC1 (`GCF_000236035.1`) reconstruido con CarveMe y curado para el análisis de producción de polihidroxibutirato (PHB) por la vía canónica dependiente de NADPH (`PhaA`–`PhaB`–`PhaC`).
+# iHbolLC1_PHB — Genome-Scale Metabolic Model of *Halomonas boliviensis* LC1
 
-## Estructura del repositorio
+![SBML](https://img.shields.io/badge/SBML-L3V1%20FBC%20v2-blue)
+![MEMOTE](https://img.shields.io/badge/MEMOTE-74%25-brightgreen)
+![COBRApy](https://img.shields.io/badge/COBRApy-Compatible-informational)
+![License](https://img.shields.io/badge/License-MIT-lightgrey)
 
-```text
-hboliviensis-phb-gem/
-├── data/
-│   └── proteome_source.md           # Trazabilidad del proteoma de referencia (NCBI PGAP)
-├── envs/
-│   ├── env_hbol_gem.yml             # Entorno principal (COBRApy, GLPK, pandas, matplotlib)
-│   └── env_memote.yml               # Entorno de auditoría (MEMOTE)
-├── models/
-│   ├── draft_carveme.xml            # Borrador generado con CarveMe 1.6.6
-│   └── hboliviensis_phb.xml         # Modelo curado y congelado (iHbolLC1_PHB, SBML L3V1 FBC v2)
-├── notebooks/
-│   ├── 01_audit_draft.ipynb         # Fase 1: Diagnóstico de solo lectura del borrador
-│   ├── 02_curate_model.ipynb        # Fase 2: Curación dirigida y exportación SBML
-│   └── 03_validate_and_fba.ipynb    # Fase 4: Validación fisiológica, FBA, pFBA y FVA
-├── results/
-│   ├── curation_log.csv             # Registro trazable de curaciones
-│   ├── memote_draft.html            # Reporte MEMOTE del borrador
-│   ├── memote_curated.html          # Reporte MEMOTE del modelo curado (Fase 3)
-│   ├── substrate_validation.csv     # Evaluación en 7 fuentes de carbono
-│   ├── production_envelope.csv      # Envolvente crecimiento–PHB en D-glucosa (M9)
-│   ├── fig_production_envelope.png  # Figura de envolvente crecimiento–PHB
-│   ├── nitrogen_limitation.csv      # Efecto de la limitación de NH4+
-│   ├── sensitivity_atpm.csv         # Sensibilidad a mantenimiento celular (ATPM)
-│   ├── sensitivity_o2.csv           # Sensibilidad a disponibilidad de O2
-│   └── flux_distribution_phb.csv    # Distribución pFBA y variabilidad FVA
-├── scripts/
-│   └── 01_reconstruct.sh            # Script de reconstrucción automatizada en Linux (CarveMe)
-├── .gitattributes
-├── .gitignore
-├── LICENSE
-└── README.md
-```
+Curated genome-scale metabolic model (`models/hboliviensis_phb.xml`) of the moderate halophile *Halomonas boliviensis* LC1 (`GCF_000236035.1`) for poly(3-hydroxybutyrate) (PHB) biosynthesis via the canonical NADPH-dependent pathway (`PhaA`–`PhaB`–`PhaC`).
 
-## Flujo de trabajo y reproducibilidad
+| Property | Value |
+| :--- | :--- |
+| **Model ID** | `iHbolLC1_PHB` (`models/hboliviensis_phb.xml`) |
+| **Organism / Assembly** | *Halomonas boliviensis* LC1 (`GCF_000236035.1`, NCBI RefSeq) |
+| **Dimensions** | 2,728 reactions · 1,750 metabolites · 1,301 genes · 3 compartments |
+| **Default Medium** | Aerobic M9 minimal medium (`10.0 mmol/gDW/h` D-glucose, `20.0 mmol/gDW/h` O₂) |
+| **MEMOTE Score** | 74% overall · 99.9% mass balance · 80.1% charge balance · 100% SBO |
 
-El flujo separa estrictamente la reconstrucción automatizada, el diagnóstico, la curación, el control de calidad independiente y la simulación (Thiele & Palsson, 2010).
+---
 
-### 1. Reconstrucción del borrador (Linux / WSL — CarveMe)
-
-Reconstrucción automatizada a partir del proteoma de referencia de *H. boliviensis* LC1 (`GCF_000236035.1`, NCBI RefSeq PGAP) usando plantilla universal Gram-negativa (`gramneg`) y *gap-filling* en medio mínimo aerobio M9 (Machado et al., 2018):
-
-```bash
-# Ejecutar script de reconstrucción
-bash scripts/01_reconstruct.sh
-```
-
-Comando base equivalente ejecutado en entorno con CarveMe 1.6.6:
-
-```bash
-carve data/GCF_000236035.1_protein.faa \
-  --universe gramneg \
-  --gapfill M9 \
-  --output models/draft_carveme.xml
-```
-
-### 2. Entornos de análisis (Conda)
+## Quick Start
 
 ```bash
 conda env create -f envs/env_hbol_gem.yml
+conda activate env_hbol_gem
+```
+
+```python
+import cobra
+
+model = cobra.io.read_sbml_model("models/hboliviensis_phb.xml")
+print("Growth (M9):", round(model.slim_optimize(), 4), "h^-1")
+
+with model:
+    model.objective = "DM_PHB_c"
+    print("PHB_max (M9):", round(model.slim_optimize(), 4), "mmol/gDW/h")
+```
+
+---
+
+## Key Results
+
+### Draft vs. Curated Model (Aerobic M9, 10 mmol/gDW/h D-glucose)
+
+| Metric | Draft (`draft_carveme.xml`) | Curated (`iHbolLC1_PHB`) |
+| :--- | :---: | :---: |
+| Reactions / Metabolites / Genes | 2,729 / 1,749 / 1,300 | 2,728 / 1,750 / 1,301 |
+| Open exchanges on SBML reload | 325 (warnings) | 20 (clean reload) |
+| `ATPM` without carbon source | 320.0 mmol/gDW/h | 0.0 mmol/gDW/h |
+| Growth rate (`μ_max`) / Yield (`Y_X/S`) | 1.4622 h⁻¹ / 0.812 gDW/g | 1.0061 h⁻¹ / 0.558 gDW/g |
+| Respiratory quotient (`RQ = CO2/O2`) | 0.000 | 1.129 |
+| `H2S` secretion | 6.4518 mmol/gDW/h | 0.0000 mmol/gDW/h |
+| `PHB_max` / `AACOAR_syn` usage | Incomplete pathway | 12.7559 mmol/gDW/h (0.610 g/g) / 100% |
+| Carbon / electron balance (`PHB_max`) | — | 60.00 / 60.00 C · 240.00 / 240.00 e⁻ |
+| MEMOTE Score (Mass / Charge / SBO) | 68% (99.9% / 79.8% / 91%) | 74% (99.9% / 80.1% / 100%) |
+| MEMOTE redox carrier cycles (8/8) | Active cycles | 0 cycles |
+
+### Physiological Validation & Sensitivity
+
+<p align="center">
+  <img src="results/fig_production_envelope.png" alt="Growth–PHB production envelope on D-glucose (M9)" width="620">
+</p>
+
+* **Carbon source coverage (7/7):** grows and synthesizes PHB (100% via `AACOAR_syn`) on all seven literature-reported substrates normalized to `60.0 mmol C/gDW/h` — D-glucose (`0.610 g/g`), sucrose (`0.641 g/g`), D-xylose (`0.604 g/g`), maltose (`0.641 g/g`), glycerol (`0.648 g/g`), acetate (`0.567 g/g`), and butyrate (`0.988 g/g`) ([`results/substrate_validation.csv`](results/substrate_validation.csv)).
+* **Nitrogen limitation:** restricting `EX_nh4_e` (100% → 0% of the `μ_max` requirement) lowers growth proportionally (`1.0061` → `0.0000 h⁻¹`). When maximizing `DM_PHB_c` as a secondary objective, excess carbon can be redirected into PHB (`0.00` → `12.76 mmol/gDW/h`), matching the upper bound of the production envelope while `flux_minimum` remains `0.0` (stoichiometric redirection capacity without mandatory growth coupling or spontaneous induction; [`results/nitrogen_limitation.csv`](results/nitrogen_limitation.csv)).
+* **Oxygen sensitivity:** reducing `EX_o2_e` from `20.0` to `2.0 mmol/gDW/h` drops `μ_max` by `62.1%` (`1.0061` → `0.3818 h⁻¹`), whereas `PHB_max` remains constant at `12.7559 mmol/gDW/h` down to `5.0 mmol/gDW/h` and drops only `0.9%` at `2.0 mmol/gDW/h` ([`results/sensitivity_o2.csv`](results/sensitivity_o2.csv)).
+* **Maintenance (`ATPM`) sensitivity:** raising `ATPM` from `0.00` to `8.39 mmol/gDW/h` decreases `μ_max` by `3.6%` (`1.0061` → `0.9702 h⁻¹`) and `PHB_max` by `2.1%` (`12.7559` → `12.4897 mmol/gDW/h`) ([`results/sensitivity_atpm.csv`](results/sensitivity_atpm.csv)).
+
+---
+
+## Curation Summary
+
+All edits are logged in [`results/curation_log.csv`](results/curation_log.csv) and audited in [`results/memote_curated.html`](results/memote_curated.html):
+
+1. **Energy/redox cycle removal:** deleted unannotated duplicate reactions `GCDH`, `BTS2`, and `BTS3r`, retaining annotated `GLUTCOADHc` (`WP_007111527_1`) and `BTS4` (`WP_007111617_1`).
+2. **Precursor charge fix:** updated `3hbcoa__R_c` charge from `0` to `-4` (BiGG standard).
+3. **GPR refinement:** updated `AACOAR_syn` to `WP_007111780_1 or WP_007114078_1` (adding `phbB` from NCBI PGAP).
+4. **β-oxidation directionality:** constrained `HBCE` `(-1000, 0)` and `HBCHLR` `(0, 1000)` to the catabolic direction for NADPH-dependent PHB synthesis on carbohydrates and simple substrates.
+5. **PHB pathway completion & export:** added `PHB_c` (`C4H6O2`), class I PHB synthase `PHBS` (`WP_007113284_1`, EC `2.3.1.304`), and irreversible demand `DM_PHB_c`; exported as SBML L3V1 FBC v2 with M9 medium.
+
+---
+
+## Reproducing the Workflow
+
+```bash
+# 1. Draft reconstruction on Linux/WSL (CarveMe 1.6.6)
+bash scripts/01_reconstruct.sh
+
+# 2. Create Conda environments
+conda env create -f envs/env_hbol_gem.yml
 conda env create -f envs/env_memote.yml
-```
 
-### 3. Auditoría base del borrador (Fase 1)
+# 3. Run notebooks sequentially (kernel: env_hbol_gem)
+#    notebooks/01_audit_draft.ipynb
+#    notebooks/02_curate_model.ipynb
+#    notebooks/03_validate_and_fba.ipynb
 
-```bash
-# Auditoría estructural independiente con MEMOTE
+# 4. Run MEMOTE quality control (env_memote)
 conda activate env_memote
-export DISABLE_PANDERA_IMPORT_WARNING=True   # En Windows CMD: set DISABLE_PANDERA_IMPORT_WARNING=True
 memote report snapshot models/draft_carveme.xml --filename results/memote_draft.html
-```
-
-Diagnóstico funcional sin modificaciones sobre el borrador ejecutando `notebooks/01_audit_draft.ipynb` (kernel `env_hbol_gem`).
-
-### 4. Curación dirigida (Fase 2)
-
-Ejecución secuencial de `notebooks/02_curate_model.ipynb` (kernel `env_hbol_gem`), que aplica seis intervenciones mínimas documentadas en `results/curation_log.csv` y exporta `models/hboliviensis_phb.xml`:
-
-* Eliminación de `GCDH`, `BTS2` y `BTS3r` (duplicados sin GPR/cofactor causantes de ciclos energéticos y bombeo redox; EC `1.3.8.6` y EC `2.8.1.6` conservadas en `GLUTCOADHc` y `BTS4`).
-* Corrección de carga fisiológica de `3hbcoa__R_c` (`0` → `-4`, estándar BiGG).
-* Actualización de GPR en `AACOAR_syn` (`WP_007111780_1 or WP_007114078_1`, incorporando `phbB` de NCBI PGAP).
-* Restricción catabólica en β-oxidación (`HBCE`: `[-1000, 0]`; `HBCHLR`: `[0, 1000]`) para asegurar síntesis de PHB dependiente de NADPH en carbohidratos y sustratos simples.
-* Adición de `PHB_c` (`C4H6O2`, compartimento `C_c`), PHB sintasa `PHBS` (`WP_007113284_1`, EC `2.3.1.304`) y demanda irreversible `DM_PHB_c`.
-* Reexportación en SBML L3V1 FBC v2 con el medio M9 definido vía `model.medium`.
-
-### 5. Control de calidad independiente (Fase 3)
-
-```bash
-conda activate env_memote
-export DISABLE_PANDERA_IMPORT_WARNING=True   # En Windows CMD: set DISABLE_PANDERA_IMPORT_WARNING=True
 memote report snapshot models/hboliviensis_phb.xml --filename results/memote_curated.html
 ```
 
-### 6. Validación fisiológica y análisis FBA (Fase 4)
+---
 
-Ejecución de `notebooks/03_validate_and_fba.ipynb` (kernel `env_hbol_gem`). Todas las simulaciones (`pfba`, `production_envelope`, sensibilidad y `flux_variability_analysis` con `fraction_of_optimum=1.0`, `pfba_factor=1.05`) se realizan dentro de contextos temporales (`with model:`) sin modificar el archivo SBML congelado.
+## Repository Structure
 
-## Resumen de resultados
+```text
+hboliviensis-phb-gem/
+├── data/          # Reference proteome metadata (GCF_000236035.1)
+├── envs/          # Conda environment specifications (COBRApy & MEMOTE)
+├── models/        # Draft (draft_carveme.xml) and curated (hboliviensis_phb.xml) SBML models
+├── notebooks/     # 01_audit_draft, 02_curate_model, 03_validate_and_fba
+├── results/       # Curation log, MEMOTE HTML reports, CSV tables, and envelope figure
+├── scripts/       # Automated CarveMe reconstruction script (01_reconstruct.sh)
+├── README.md      # Main documentation (English)
+└── README.es.md   # Documentation in Spanish
+```
 
-### Borrador vs. modelo curado (M9 aerobio, 10 mmol/gDW/h D-glucosa)
+---
 
-| Indicador | Borrador (`draft_carveme.xml`) | Curado (`iHbolLC1_PHB`) |
-| :--- | :---: | :---: |
-| Reacciones / Metabolitos / Genes | 2,729 / 1,749 / 1,300 | 2,728 / 1,750 / 1,301 |
-| Compartimentos / Intercambios M9 al cargar | 3 / 325 | 3 / 20 |
-| `ATPM` máximo sin fuente de carbono | 320.0 mmol/gDW/h | 0.0 mmol/gDW/h |
-| $\mu_{\max}$ / $Y_{X/S}$ | 1.4622 h⁻¹ / 0.812 gDW/g | 1.0061 h⁻¹ / 0.558 gDW/g |
-| Cociente respiratorio ($\text{RQ} = q_{\text{CO}_2}/q_{\text{O}_2}$) | 0.000 | 1.129 |
-| Secreción de $\text{H}_2\text{S}$ | 6.4518 mmol/gDW/h | 0.0000 mmol/gDW/h |
-| `PHB_max` en glucosa / Uso de `AACOAR_syn` | Incompleta | 12.7559 mmol/gDW/h (0.610 g/g) / 100% |
-| Cierre de C / electrones en `PHB_max` | — | 60.00 / 60.00 C · 240.00 / 240.00 e⁻ |
-| MEMOTE Total / Masa / Carga / SBO | — | 74% / 99.9% / 80.1% / 100% |
-| MEMOTE EGC en portadores redox (8/8) | Fallos | 0 ciclos |
+## Scope & Limitations
 
-### Validación en fuentes de carbono (normalizado a 60.0 mmol C/gDW/h)
+* **Biomass & maintenance:** retains CarveMe's universal Gram-negative biomass equation and default `ATPM = 0.0` (assessed via sensitivity analysis) to avoid unverified manual parameterization.
+* **Target substrates:** catabolic constraints on `HBCE`/`HBCHLR` target carbohydrates and simple substrates; simulating PHA synthesis from long-chain fatty acids requires relaxing these bounds.
+* **Peripheral pathways:** non-central template reactions remain unmodified (including `PYDXO` in vitamin B6 metabolism under MEMOTE's closed-boundary test, while carbon-free `ATPM` in M9 is `0.0` and all 8 redox carriers in MEMOTE show `0` cycles).
+* **Unconstrained stoichiometric ceiling:** the theoretical PHB yield on glucose (`0.610 g/g`, below the `0.637 g/g` electron-balance limit) exceeds the classical decarboxylative yield (`0.48 g/g`; Yamane, 1993) because unconstrained FBA uses anaplerotic CO₂ refixation (`PPC`) and a nucleoside salvage bypass (`RNDR1`–`DRPA`) that does not act as a central catabolic route *in vivo*.
 
-| Sustrato | Intercambio | $\mu_{\max}$ (h⁻¹) | `PHB_max` (mmol/gDW/h) | $Y_{\text{PHB}/S}$ (g/g) | Uso `AACOAR_syn` |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| D-Glucosa | `EX_glc__D_e` | 1.0061 | 12.7559 | 0.610 | 100% |
-| Sacarosa | `EX_sucr_e` | 1.0007 | 12.7477 | 0.641 | 100% |
-| D-Xilosa | `EX_xyl__D_e` | 0.9932 | 12.6486 | 0.604 | 100% |
-| Maltosa | `EX_malt_e` | 1.0007 | 12.7477 | 0.641 | 100% |
-| Glicerol | `EX_glyc_e` | 1.1416 | 13.8739 | 0.648 | 100% |
-| Acetato | `EX_ac_e` | 0.6466 | 11.6667 | 0.567 | 100% |
-| Butirato | `EX_but_e` | 0.8025 | 15.0000 | 0.988 | 100% |
+---
 
-* **Limitación de nitrógeno:** reducir `EX_nh4_e` de 100% a 0% del óptimo de crecimiento redirige el carbono excedente hacia PHB (`0.00` → `6.87` al 50% → `11.62` al 10% → `12.76 mmol/gDW/h` al 0%).
-* **Sensibilidad:** `PHB_max` se mantiene estable a baja aireación (`< 5 mmol O2/gDW/h`) y varía de `12.76` a `12.49 mmol/gDW/h` para `ATPM` entre `0.0` y `8.39 mmol/gDW/h`.
+## References
 
-## Alcance y limitaciones
+* Fritzemeier, C. J., et al. (2017). Erroneous energy-generating cycles in published genome scale metabolic networks. *PLoS Comput. Biol.*, 13(4), e1005494.
+* King, Z. A., et al. (2016). BiGG Models: A platform for integrating, standardizing and sharing genome-scale models. *Nucleic Acids Res.*, 44(D1), D515–D522.
+* Lieven, C., et al. (2020). MEMOTE for standardized genome-scale metabolic model testing. *Nat. Biotechnol.*, 38(3), 272–276.
+* Machado, D., et al. (2018). Fast automated reconstruction of genome-scale metabolic models for microbial species and communities. *Nucleic Acids Res.*, 46(15), 7542–7553.
+* Quillaguamán, J., et al. (2006). Poly(β-hydroxybutyrate) production by a moderate halophile, *Halomonas boliviensis* LC1. *Enzyme Microb. Technol.*, 38(1–2), 148–154.
+* Quillaguamán, J., et al. (2010). Synthesis and production of polyhydroxyalkanoates by halophiles. *Appl. Microbiol. Biotechnol.*, 85(6), 1687–1696.
+* Thiele, I., & Palsson, B. Ø. (2010). A protocol for generating a high-quality genome-scale metabolic reconstruction. *Nat. Protoc.*, 5(1), 93–121.
+* Yamane, T. (1993). Yield of poly-D(-)-3-hydroxybutyrate from various carbon sources: A theoretical study. *Biotechnol. Bioeng.*, 41(1), 165–170.
 
-* **Biomasa y mantenimiento:** se conservan la ecuación de biomasa Gram-negativa estándar de CarveMe y `ATPM = 0.0` por defecto (evaluado mediante sensibilidad en Fase 4), evitando parametrizaciones sin datos experimentales propios.
-* **Sustratos objetivo:** la restricción catabólica en β-oxidación (`HBCE`, `HBCHLR`) aplica a carbohidratos y sustratos simples; simular síntesis de PHA a partir de ácidos grasos largos requeriría relajar estas cotas.
-* **Rutas periféricas:** fuera del metabolismo central y la vía de PHB se mantienen sin intervención manual las reacciones de la plantilla universal (incluida `PYDXO` en vitamina B6, que permanece activa bajo el cierre de bordes de MEMOTE, aunque el control `ATPM` en M9 es `0.0` y los 8 portadores redox en MEMOTE marcan `0` ciclos).
-* **Techo estequiométrico sin regulación:** el rendimiento máximo en glucosa (`0.610 g/g`, por debajo del límite por balance de electrones de `0.637 g/g`) supera la referencia descarboxilativa clásica (`0.48 g/g`; Yamane, 1993) debido a la refijación anaplerótica (`PPC`) y al desvío de salvamento de desoxirribonucleótidos (`RNDR1`–`DRPA`) activos en FBA sin restricciones cinéticas.
+---
 
-## Referencias
+## Author & License
 
-* Fritzemeier, C. J., et al. (2017). *PLoS Computational Biology*, 13(4), e1005494.
-* King, Z. A., et al. (2016). *Nucleic Acids Research*, 44(D1), D515–D522.
-* Lieven, C., et al. (2020). *Nature Biotechnology*, 38(3), 272–276.
-* Machado, D., et al. (2018). *Nucleic Acids Research*, 46(15), 7542–7553.
-* Quillaguamán, J., et al. (2006). *Enzyme and Microbial Technology*, 38(1–2), 148–154.
-* Quillaguamán, J., et al. (2010). *Applied Microbiology and Biotechnology*, 85(6), 1687–1696.
-* Thiele, I., & Palsson, B. Ø. (2010). *Nature Protocols*, 5(1), 93–121.
-* Yamane, T. (1993). *Biotechnology and Bioengineering*, 41(1), 165–170.
-
-## Autor
-
-**Manuel Isaias Rodriguez Espejo** — [GitHub](https://github.com/mrodrigueze) · [LinkedIn](https://www.linkedin.com/in/mrodrigueze/)
+**Manuel Isaias Rodriguez Espejo** — [GitHub](https://github.com/mrodrigueze) · [LinkedIn](https://www.linkedin.com/in/mrodrigueze/)  
+Released under the [MIT License](LICENSE).
